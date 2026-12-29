@@ -1,0 +1,45 @@
+#compdef -p docker
+
+# Only intercept the Compose subcommand. Leave other commands, including
+# "docker run compose", to the imported Docker completion.
+local -i i=2
+while (( i < CURRENT )); do
+    case $words[i] in
+        (--config|--context|-c|--host|-H|--log-level|-l|--tlscacert|--tlscert|--tlskey)
+            (( i += 2 )) ;;
+        (-*) (( i++ )) ;;
+        (*) break ;;
+    esac
+done
+(( i < CURRENT )) && [[ $words[i] == compose ]] || return 1
+
+# Ask the installed CLI for candidates, preserving the arguments up to
+# the cursor, including an empty word after a space.
+local -a replies candidates flags suffix
+local candidate
+replies=("${(@f)$(docker __complete "${(@Q)words[2,CURRENT]}" 2>/dev/null)}") || return 1
+[[ $replies[-1] == :<-> ]] || return 1
+local -i directive=${replies[-1]#:}
+(( directive & 1 )) && return 1
+replies[-1]=()
+_compskip=all
+
+# Cobra's final line controls file completion, spacing and ordering.
+[[ $PREFIX == -*=* ]] && compset -P '*='
+if (( directive & 8 )); then
+    _files -g "*.(${(j:|:)replies})"
+    return
+elif (( directive & 16 )); then
+    _files -/
+    return
+fi
+(( directive & 2 )) && suffix=(-S '')
+(( directive & 32 )) && flags=(-V)
+for candidate in "${replies[@]}"; do
+    [[ $candidate == '_activeHelp_ '* ]] && continue
+    candidate=${candidate//:/\\:}
+    candidates+=("${candidate/$'\t'/:}")
+done
+_describe "${flags[@]}" 'docker compose' candidates "${suffix[@]}" && return 0
+(( directive & 4 )) && return 1
+_files
