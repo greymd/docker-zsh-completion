@@ -1,10 +1,10 @@
 LAST UPDATE:2026-12-27
 
 # docker-zsh-completion
-Zsh completion for [docker](http://docker.io) and [docker-compose](https://github.com/docker/compose).
+Zsh completion for [docker](https://www.docker.com/), `docker compose` and [docker-compose](https://github.com/docker/compose).
 Completion files on the original repositories are automatically imported to this repository every week. The schduled job is running to update them (please refer to [GitHub Actions workflow](.github/workflows) which is used by the batch).
 
-Please follow the following instructions to import completion files (After the instllation, they are registered to zsh's `fpath`).
+The plugin registers completion files in Zsh's `fpath`. For `docker compose`, it asks the installed Docker CLI and Compose plugin for completions. For example, try `docker compose bu<Tab>` or `docker compose up --bu<Tab>`. This requires a CLI with native Compose completion support. The standalone `docker-compose` command keeps its own completion file.
 
 ## Installation
 
